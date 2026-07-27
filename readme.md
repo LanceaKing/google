@@ -8,6 +8,13 @@
 
 download APK from Google Play or send API requests
 
+## build from source
+
+```bash
+go install ./cmd/play
+go install ./cmd/badging
+```
+
 ## tool examples
 
 [sign in](//accounts.google.com/embedded/setup/v2/android) with your Google

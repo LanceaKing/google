@@ -1,7 +1,6 @@
 package play
 
 import (
-	"41.neocities.org/protobuf"
 	"errors"
 	"io"
 	"iter"
@@ -10,11 +9,11 @@ import (
 	"strconv"
 )
 
-type Delivery [1]protobuf.Message
+type Delivery [1]wireMessage
 
-type Apk [1]protobuf.Message
+type Apk [1]wireMessage
 
-type Obb [1]protobuf.Message
+type Obb [1]wireMessage
 
 func (a Auth) Delivery(
 	check Checkin, app1 *App, single bool,
@@ -40,14 +39,13 @@ func (a Auth) Delivery(
 	if err != nil {
 		return nil, err
 	}
-	var value protobuf.Message
-	err = value.Unmarshal(data)
+	value, err := parseWire(data)
 	if err != nil {
 		return nil, err
 	}
-	for value := range value.Get(1) {
-		for value := range value.Get(21) {
-			for err := range value.GetVarint(1) {
+	for value := range value.messages(1) {
+		for value := range value.messages(21) {
+			for err := range value.varints(1) {
 				switch err {
 				case 2:
 					return nil, errors.New("version")
@@ -55,7 +53,7 @@ func (a Auth) Delivery(
 					return nil, errors.New("acquire")
 				}
 			}
-			for value := range value.Get(2) {
+			for value := range value.messages(2) {
 				return &Delivery{value}, nil
 			}
 		}
@@ -64,7 +62,7 @@ func (a Auth) Delivery(
 }
 
 func (d Delivery) Url() string {
-	for data := range d[0].GetBytes(3) {
+	for data := range d[0].byteFields(3) {
 		return string(data)
 	}
 	return ""
@@ -72,7 +70,7 @@ func (d Delivery) Url() string {
 
 func (d Delivery) Obb() iter.Seq[Obb] {
 	return func(yield func(Obb) bool) {
-		for message := range d[0].Get(4) {
+		for message := range d[0].messages(4) {
 			if !yield(Obb{message}) {
 				break
 			}
@@ -82,7 +80,7 @@ func (d Delivery) Obb() iter.Seq[Obb] {
 
 func (d Delivery) Apk() iter.Seq[Apk] {
 	return func(yield func(Apk) bool) {
-		for message := range d[0].Get(15) {
+		for message := range d[0].messages(15) {
 			if !yield(Apk{message}) {
 				break
 			}
@@ -91,28 +89,28 @@ func (d Delivery) Apk() iter.Seq[Apk] {
 }
 
 func (a Apk) Field1() string {
-	for data := range a[0].GetBytes(1) {
+	for data := range a[0].byteFields(1) {
 		return string(data)
 	}
 	return ""
 }
 
 func (a Apk) Url() string {
-	for data := range a[0].GetBytes(5) {
+	for data := range a[0].byteFields(5) {
 		return string(data)
 	}
 	return ""
 }
 
 func (o Obb) Field1() uint64 {
-	for data := range o[0].GetVarint(1) {
-		return uint64(data)
+	for data := range o[0].varints(1) {
+		return data
 	}
 	return 0
 }
 
 func (o Obb) Url() string {
-	for data := range o[0].GetBytes(4) {
+	for data := range o[0].byteFields(4) {
 		return string(data)
 	}
 	return ""

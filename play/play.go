@@ -1,7 +1,6 @@
 package play
 
 import (
-	"41.neocities.org/protobuf"
 	"bytes"
 	"compress/gzip"
 	"encoding/base64"
@@ -89,19 +88,18 @@ var Abis = []string{
 func x_ps_rh(req *http.Request, check Checkin) error {
 	id := strconv.FormatUint(check.field_7(), 10)
 	now := strconv.FormatInt(time.Now().UnixMicro(), 10)
-	message := protobuf.Message{
-		{1, protobuf.Message{
-			{1, protobuf.Message{
-				{3, protobuf.Message{
-					{1, protobuf.Bytes(id)},
-					{2, protobuf.Message{
-						{1, protobuf.Bytes(now)},
-					}},
-				}},
-			}},
-		}},
-	}
-	data, err := compress_gzip(message.Marshal())
+	var message wireBuilder
+	message.message(1, func(message *wireBuilder) {
+		message.message(1, func(message *wireBuilder) {
+			message.message(3, func(message *wireBuilder) {
+				message.byteField(1, []byte(id))
+				message.message(2, func(message *wireBuilder) {
+					message.byteField(1, []byte(now))
+				})
+			})
+		})
+	})
+	data, err := compress_gzip(message.bytes())
 	if err != nil {
 		return err
 	}

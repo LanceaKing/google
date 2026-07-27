@@ -1,10 +1,9 @@
 package main
 
 import (
-	"41.neocities.org/google/play"
-	"41.neocities.org/x/progress"
 	"flag"
 	"fmt"
+	"github.com/LanceaKing/google/play"
 	"log"
 	"net/http"
 	"os"
@@ -247,7 +246,7 @@ func download(address, name string) error {
 		return err
 	}
 	defer resp.Body.Close()
-	var progress1 progress.Byte
+	var progress1 downloadProgress
 	progress1.Set(resp)
 	_, err = file.ReadFrom(&progress1)
 	if err != nil {

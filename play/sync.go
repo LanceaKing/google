@@ -1,7 +1,6 @@
 package play
 
 import (
-	"41.neocities.org/protobuf"
 	"bytes"
 	"errors"
 	"io"
@@ -9,45 +8,45 @@ import (
 )
 
 func (d *Device) Sync(check Checkin) error {
-	var value protobuf.Message
-	value.Add(1, func(m *protobuf.Message) {
-		m.Add(10, func(m *protobuf.Message) {
+	var value wireBuilder
+	value.message(1, func(m *wireBuilder) {
+		m.message(10, func(m *wireBuilder) {
 			for _, feature := range d.Feature {
-				m.Add(1, func(m *protobuf.Message) {
-					m.AddBytes(1, []byte(feature))
+				m.message(1, func(m *wireBuilder) {
+					m.byteField(1, []byte(feature))
 				})
 			}
 			for _, library := range d.Library {
-				m.AddBytes(2, []byte(library))
+				m.byteField(2, []byte(library))
 			}
 			for _, texture := range d.Texture {
-				m.AddBytes(4, []byte(texture))
+				m.byteField(4, []byte(texture))
 			}
 		})
 	})
-	value.Add(1, func(m *protobuf.Message) {
-		m.Add(15, func(m *protobuf.Message) {
-			m.AddBytes(4, []byte(d.Abi))
+	value.message(1, func(m *wireBuilder) {
+		m.message(15, func(m *wireBuilder) {
+			m.byteField(4, []byte(d.Abi))
 		})
 	})
-	value.Add(1, func(m *protobuf.Message) {
-		m.Add(18, func(m *protobuf.Message) {
-			m.AddBytes(1, []byte("am-unknown")) // X-DFE-Client-Id
+	value.message(1, func(m *wireBuilder) {
+		m.message(18, func(m *wireBuilder) {
+			m.byteField(1, []byte("am-unknown")) // X-DFE-Client-Id
 		})
 	})
-	value.Add(1, func(m *protobuf.Message) {
-		m.Add(19, func(m *protobuf.Message) {
-			m.AddVarint(2, google_play_store)
+	value.message(1, func(m *wireBuilder) {
+		m.message(19, func(m *wireBuilder) {
+			m.varint(2, google_play_store)
 		})
 	})
-	value.Add(1, func(m *protobuf.Message) {
-		m.Add(21, func(m *protobuf.Message) {
-			m.AddVarint(6, gl_es_version)
+	value.message(1, func(m *wireBuilder) {
+		m.message(21, func(m *wireBuilder) {
+			m.varint(6, gl_es_version)
 		})
 	})
 	req, err := http.NewRequest(
 		"POST", "https://android.clients.google.com/fdfe/sync",
-		bytes.NewReader(value.Marshal()),
+		bytes.NewReader(value.bytes()),
 	)
 	if err != nil {
 		return err

@@ -1,8 +1,6 @@
 package play
 
 import (
-	"41.neocities.org/protobuf"
-	"41.neocities.org/x/stringer"
 	"errors"
 	"fmt"
 	"io"
@@ -13,11 +11,11 @@ import (
 
 func (d Details) field_13_1_17() iter.Seq[uint64] {
 	return func(yield func(uint64) bool) {
-		for data := range d[0].Get(13) {
-			for data := range data.Get(1) {
-				for data := range data.Get(17) {
-					for data := range data.GetVarint(1) {
-						if !yield(uint64(data)) {
+		for data := range d[0].messages(13) {
+			for data := range data.messages(1) {
+				for data := range data.messages(17) {
+					for data := range data.varints(1) {
+						if !yield(data) {
 							return
 						}
 					}
@@ -44,11 +42,11 @@ func (d Details) String() string {
 	b = fmt.Appendln(b, "details[13][1][82][1][1] =", d.field_13_1_82_1_1())
 	b = fmt.Appendln(b, "details[15][18] =", d.field_15_18())
 	b = fmt.Appendln(
-		b, "downloads =", stringer.Cardinal(d.Downloads()),
+		b, "downloads =", formatCardinal(d.Downloads()),
 	)
 	b = fmt.Appendln(b, "name =", d.Name())
 	b = fmt.Appendln(
-		b, "size =", stringer.Size(d.size()),
+		b, "size =", formatSize(d.size()),
 	)
 	b = fmt.Append(b, "version code = ", d.version_code())
 	return string(b)
@@ -74,14 +72,13 @@ func (a Auth) Details(check Checkin, doc string, single bool) (*Details, error) 
 	if err != nil {
 		return nil, err
 	}
-	var value protobuf.Message
-	err = value.Unmarshal(data)
+	value, err := parseWire(data)
 	if err != nil {
 		return nil, err
 	}
-	for value := range value.Get(1) {
-		for value := range value.Get(2) {
-			for value := range value.Get(4) {
+	for value := range value.messages(1) {
+		for value := range value.messages(2) {
+			for value := range value.messages(4) {
 				return &Details{value}, nil
 			}
 		}
@@ -89,10 +86,10 @@ func (a Auth) Details(check Checkin, doc string, single bool) (*Details, error) 
 	return nil, errors.New(req.URL.Path)
 }
 
-type Details [1]protobuf.Message
+type Details [1]wireMessage
 
 func (d Details) Name() string {
-	for data := range d[0].GetBytes(5) {
+	for data := range d[0].byteFields(5) {
 		return string(data)
 	}
 	return ""
@@ -100,8 +97,8 @@ func (d Details) Name() string {
 
 // com.google.android.youtube.tvkids
 func (d Details) field_15_18() string {
-	for data := range d[0].Get(15) {
-		for data := range data.GetBytes(18) {
+	for data := range d[0].messages(15) {
+		for data := range data.byteFields(18) {
 			return string(data)
 		}
 	}
@@ -109,8 +106,8 @@ func (d Details) field_15_18() string {
 }
 
 func (d Details) field_8_1() float64 {
-	for data := range d[0].Get(8) {
-		for data := range data.GetVarint(1) {
+	for data := range d[0].messages(8) {
+		for data := range data.varints(1) {
 			return float64(data) / 1_000_000
 		}
 	}
@@ -118,8 +115,8 @@ func (d Details) field_8_1() float64 {
 }
 
 func (d Details) field_8_2() string {
-	for data := range d[0].Get(8) {
-		for data := range data.GetBytes(2) {
+	for data := range d[0].messages(8) {
+		for data := range data.byteFields(2) {
 			return string(data)
 		}
 	}
@@ -127,10 +124,10 @@ func (d Details) field_8_2() string {
 }
 
 func (d Details) Downloads() uint64 {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.GetVarint(70) {
-				return uint64(data)
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.varints(70) {
+				return data
 			}
 		}
 	}
@@ -138,9 +135,9 @@ func (d Details) Downloads() uint64 {
 }
 
 func (d Details) field_13_1_4() string {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.GetBytes(4) {
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.byteFields(4) {
 				return string(data)
 			}
 		}
@@ -149,9 +146,9 @@ func (d Details) field_13_1_4() string {
 }
 
 func (d Details) field_13_1_16() string {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.GetBytes(16) {
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.byteFields(16) {
 				return string(data)
 			}
 		}
@@ -160,10 +157,10 @@ func (d Details) field_13_1_16() string {
 }
 
 func (d Details) size() uint64 {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.GetVarint(9) {
-				return uint64(data)
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.varints(9) {
+				return data
 			}
 		}
 	}
@@ -171,10 +168,10 @@ func (d Details) size() uint64 {
 }
 
 func (d Details) version_code() uint64 {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.GetVarint(3) {
-				return uint64(data)
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.varints(3) {
+				return data
 			}
 		}
 	}
@@ -182,11 +179,11 @@ func (d Details) version_code() uint64 {
 }
 
 func (d Details) field_13_1_82_1_1() string {
-	for data := range d[0].Get(13) {
-		for data := range data.Get(1) {
-			for data := range data.Get(82) {
-				for data := range data.Get(1) {
-					for data := range data.GetBytes(1) {
+	for data := range d[0].messages(13) {
+		for data := range data.messages(1) {
+			for data := range data.messages(82) {
+				for data := range data.messages(1) {
+					for data := range data.byteFields(1) {
 						return string(data)
 					}
 				}

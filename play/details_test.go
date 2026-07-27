@@ -48,8 +48,8 @@ func TestDetails(t *testing.T) {
 			t.Fatal("name")
 		}
 		var ok bool
-		for data := range detail[0].Get(8) {
-			for range data.GetVarint(1) {
+		for data := range detail[0].messages(8) {
+			for range data.varints(1) {
 				ok = true
 			}
 		}
